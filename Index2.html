@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ห้องปฎิบัติการเภสัชเวช คณะเภสัชศาสตร์ มหาวิทยาลัยเชียงใหม่ - ESPReL Chemical &amp; SDS Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Thai, IBM Plex Sans Thai & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans Thai', 'IBM Plex Sans Thai', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        display: ['IBM Plex Sans Thai', 'Noto Sans Thai', 'Inter', 'system-ui', 'sans-serif'],
+                        mono: ['IBM Plex Sans Thai', 'Inter', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        cmu: {
+                            light: '#E8F0E3',
+                            bg: '#F4F7F2',
+                            primary: '#6B8E4E',
+                            medium: '#5A7D3E',
+                            dark: '#4A6932',
+                            deep: '#3F5A29',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* CSS Type-Scale & Typography Variables */
+        :root {
+            --font-body: 'Noto Sans Thai', 'IBM Plex Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
+            --font-heading: 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Inter', system-ui, sans-serif;
+            --text-xs: 0.75rem;      /* 12px */
+            --text-sm: 0.875rem;     /* 14px */
+            --text-base: 0.96875rem; /* 15.5px */
+            --text-lg: 1.125rem;     /* 18px */
+            --text-xl: 1.25rem;      /* 20px */
+            --text-2xl: 1.5rem;      /* 24px */
+            --leading-heading: 1.32;
+            --leading-body: 1.62;
+            --tracking-thai: 0.005em;
+            --tracking-caps: 0.05em;
+        }
+
+        html { font-size: 16px; }
+
+        body {
+            background-color: #F4F7F2;
+            font-family: var(--font-body);
+            font-size: var(--text-base);
+            line-height: var(--leading-body);
+            letter-spacing: var(--tracking-thai);
+            color: #1E293B;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: var(--font-heading);
+            line-height: var(--leading-heading);
+            letter-spacing: -0.01em;
+        }
+
+        .tabular-nums { font-variant-numeric: tabular-nums lining-nums; }
+
+        .zone-badge {
+            font-family: 'IBM Plex Sans Thai', 'Inter', sans-serif;
+            font-size: var(--text-xs);
+            line-height: 1.2;
+            letter-spacing: 0.03em;
+            padding: 0.35rem 0.65rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .signal-badge {
+            font-family: var(--font-heading);
+            font-size: var(--text-xs);
+            line-height: 1.25;
+            letter-spacing: 0.01em;
+            padding: 0.3rem 0.72rem;
+        }
+
+        .chemical-table th {
+            font-family: var(--font-heading);
+            font-size: var(--text-xs);
+            font-weight: 600;
+            line-height: 1.35;
+            letter-spacing: var(--tracking-caps);
+            padding: 0.9rem 1rem;
+        }
+
+        .chemical-table td {
+            font-size: var(--text-sm);
+            line-height: 1.58;
+            padding: 0.85rem 1rem;
+            vertical-align: middle;
+        }
+
+        .chemical-name {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .header-gradient {
+            background: linear-gradient(135deg, #5E8040 0%, #4A6932 55%, #3F5A29 100%);
+        }
+
+        .view-fade {
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-pill.active {
+            background-color: #FFFFFF;
+            color: #3F5A29;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { height: 8px; width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #E8F0E3; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #6B8E4E; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #4A6932; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 1. Header & Top Navigation -->
+    <header class="header-gradient text-white shadow-lg sticky top-0 z-30 border-b-4 border-[#6B8E4E]/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Logo & Lab Title (clickable to return Home) -->
+                <button onclick="switchView('home')" class="flex items-center gap-4 text-left group focus:outline-none">
+                    <div class="w-16 h-16 rounded-2xl bg-white p-1.5 shadow-md border-2 border-[#E8F0E3] ring-2 ring-[#6B8E4E]/40 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
+                        <img src="image_72d0e9.png" alt="CMU Pharmacy Logo"
+                             class="w-full h-full object-contain"
+                             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="hidden w-full h-full flex items-center justify-center bg-[#E8F0E3] rounded-xl text-[#4A6932]">
+                            <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <circle cx="32" cy="32" r="28" fill="#FFFFFF" stroke="#6B8E4E" stroke-width="3"/>
+                                <path d="M22 24L32 34L26 40L16 30C14 28 14 24 16 22C18 20 20 22 22 24Z" fill="#6B8E4E"/>
+                                <path d="M42 24L32 34L38 40L48 30C50 28 50 24 48 22C46 20 44 22 42 24Z" fill="#8E6BA8"/>
+                                <circle cx="32" cy="44" r="2.5" fill="#8E6BA8"/>
+                                <circle cx="26" cy="48" r="2" fill="#6B8E4E"/>
+                                <circle cx="38" cy="48" r="2" fill="#6B8E4E"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="text-[length:var(--text-xl)] sm:text-[length:var(--text-2xl)] font-bold tracking-tight text-white leading-[1.3]">
+                            ห้องปฎิบัติการเภสัชเวช คณะเภสัชศาสตร์ มหาวิทยาลัยเชียงใหม่
+                        </h1>
+                        <p class="text-[length:var(--text-sm)] text-[#E8F0E3] font-normal mt-0.5 flex items-center gap-1.5 leading-[1.5]">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-[#C5DFB3] shrink-0"></i>
+                            ระบบจัดการพื้นที่จัดเก็บสารเคมีและคลังเอกสาร SDS ตามมาตรฐาน ESPReL (องค์ประกอบที่ 2)
+                        </p>
+                    </div>
+                </button>
+                <!-- Header Metadata Badges -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0 text-[length:var(--text-xs)]">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-medium bg-white/15 text-white border border-white/25 backdrop-blur-sm tabular-nums">
+                        <span class="w-2 h-2 rounded-full bg-[#A8E083] animate-pulse"></span>
+                        มาตรฐาน ESPReL 2.2
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-medium bg-white/10 text-[#E8F0E3] border border-white/20">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-[#C5DFB3]"></i>
+                        ผู้จัดทำ: นางวิชญ์วรา วงษ์หล้า ตำแหน่ง: นักวิทยาศาสตร์
+                    </span>
+                </div>
+            </div>
+
+            <!-- Navigation Bar -->
+            <nav class="mt-4 pt-3 border-t border-white/15 flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1" aria-label="เมนูหลัก">
+                <button data-nav="home" onclick="switchView('home')"
+                        class="nav-pill active inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm text-[#E8F0E3] hover:bg-white/15 transition whitespace-nowrap">
+                    <i data-lucide="home" class="w-4 h-4"></i> หน้าหลัก
+                </button>
+                <button data-nav="inventory" onclick="switchView('inventory')"
+                        class="nav-pill inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm text-[#E8F0E3] hover:bg-white/15 transition whitespace-nowrap">
+                    <i data-lucide="table" class="w-4 h-4"></i> สารบบสารเคมีและ SDS (61)
+                </button>
+                <button data-nav="zones" onclick="switchView('zones')"
+                        class="nav-pill inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm text-[#E8F0E3] hover:bg-white/15 transition whitespace-nowrap">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i> แผนผังพื้นที่จัดเก็บแยกประเภท
+                </button>
+                <button data-nav="guidelines" onclick="switchView('guidelines')"
+                        class="nav-pill inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm text-[#E8F0E3] hover:bg-white/15 transition whitespace-nowrap">
+                    <i data-lucide="book-open-check" class="w-4 h-4"></i> ข้อกำหนด ESPReL 2.2
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==================== VIEW 1: HOME / PORTAL + OVERVIEW & STATS ==================== -->
+        <section id="view-home" class="view-section view-fade space-y-6">
+            <!-- Welcome Banner -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#E8F0E3] relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-64 h-64 bg-[#E8F0E3]/60 rounded-full -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center gap-6">
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white p-2.5 shadow-lg border-4 border-white ring-2 ring-[#6B8E4E]/35 flex items-center justify-center overflow-hidden shrink-0">
+                        <img src="image_72d0e9.png" alt="CMU Pharmacy Logo"
+                             class="w-full h-full object-contain"
+                             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="hidden w-full h-full flex items-center justify-center bg-[#E8F0E3] rounded-2xl text-[#4A6932]">
+                            <svg class="w-14 h-14" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <circle cx="32" cy="32" r="28" fill="#FFFFFF" stroke="#6B8E4E" stroke-width="3"/>
+                                <path d="M22 24L32 34L26 40L16 30C14 28 14 24 16 22C18 20 20 22 22 24Z" fill="#6B8E4E"/>
+                                <path d="M42 24L32 34L38 40L48 30C50 28 50 24 48 22C46 20 44 22 42 24Z" fill="#8E6BA8"/>
+                                <circle cx="32" cy="44" r="2.5" fill="#8E6BA8"/>
+                                <circle cx="26" cy="48" r="2" fill="#6B8E4E"/>
+                                <circle cx="38" cy="48" r="2" fill="#6B8E4E"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="max-w-3xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E8F0E3] text-[#4A6932] mb-3">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ยินดีต้อนรับสู่พอร์ทัลความปลอดภัยห้องปฏิบัติการ
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-[#3F5A29] leading-[1.3]">
+                            ระบบสารสนเทศการจัดเก็บสารเคมีและเอกสาร SDS
+                        </h2>
+                        <p class="text-slate-600 mt-2 text-sm sm:text-base leading-[1.65]">
+                            ศูนย์กลางข้อมูลสารเคมีจำนวน <strong>61 รายการ</strong> จากฐานข้อมูล <code>Summary SDS Chemical.xlsx</code>
+                            จำแนกตามพื้นที่จัดเก็บ <strong>8 โซน</strong> ตามความเข้ากันไม่ได้ของสารเคมี (Chemical Incompatibility)
+                            ภายใต้มาตรฐานความปลอดภัยห้องปฏิบัติการวิจัย <strong>ESPReL องค์ประกอบที่ 2</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overview & Statistics Section (Embedded in Home) -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h3 class="text-[length:var(--text-lg)] font-semibold text-[#3F5A29] flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5 text-[#5A7D3E]"></i>
+                        ภาพรวมและสถิติสารเคมี
+                    </h3>
+                    <span class="text-xs text-slate-500">สรุปจากฐานข้อมูล 61 รายการ (ESPReL 2.2)</span>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#E8F0E3] border-l-4 border-l-[#5A7D3E]">
+                        <p class="text-[length:var(--text-sm)] font-medium text-slate-500">จำนวนสารเคมีทั้งหมด</p>
+                        <h4 class="text-3xl font-bold text-[#3F5A29] mt-1 font-display tabular-nums">61 <span class="text-sm font-normal text-slate-500">รายการ</span></h4>
+                        <p class="text-xs text-[#5A7D3E] mt-1.5">ครบถ้วนจาก Summary SDS Chemical.xlsx</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#E8F0E3] border-l-4 border-l-[#6B8E4E]">
+                        <p class="text-[length:var(--text-sm)] font-medium text-slate-500">พื้นที่จัดเก็บ (Storage Zones)</p>
+                        <h4 class="text-3xl font-bold text-[#4A6932] mt-1 font-display tabular-nums">8 <span class="text-sm font-normal text-slate-500">โซน</span></h4>
+                        <p class="text-xs text-slate-500 mt-1.5">แยกตามความเข้ากันไม่ได้ของสารเคมี</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#E8F0E3] border-l-4 border-l-rose-600">
+                        <p class="text-[length:var(--text-sm)] font-medium text-slate-500">สารคำสัญญาณ &ldquo;อันตราย&rdquo;</p>
+                        <h4 class="text-3xl font-bold text-rose-700 mt-1 font-display tabular-nums">30 <span class="text-sm font-normal text-slate-500">รายการ</span></h4>
+                        <p class="text-xs text-rose-600 mt-1.5 tabular-nums">คิดเป็น 49.2% ของสารทั้งหมด</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#E8F0E3] border-l-4 border-l-amber-500">
+                        <p class="text-[length:var(--text-sm)] font-medium text-slate-500">สารคำสัญญาณ &ldquo;ระวัง&rdquo;</p>
+                        <h4 class="text-3xl font-bold text-amber-600 mt-1 font-display tabular-nums">15 <span class="text-sm font-normal text-slate-500">รายการ</span></h4>
+                        <p class="text-xs text-amber-700 mt-1.5 tabular-nums">คิดเป็น 24.6% ของสารทั้งหมด</p>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Horizontal Bar Chart -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#E8F0E3]">
+                        <div class="mb-4">
+                            <h4 class="text-[length:var(--text-base)] font-semibold text-[#3F5A29] flex items-center gap-2">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5 text-[#5A7D3E]"></i>
+                                จำนวนสารเคมีแยกตาม 8 พื้นที่จัดเก็บ (Storage Zones)
+                            </h4>
+                            <p class="text-[length:var(--text-xs)] text-slate-500 mt-1">จัดกลุ่มตามสมบัติทางเคมีและความเข้ากันไม่ได้ (ESPReL 2.2)</p>
+                        </div>
+                        <div class="relative h-72 w-full">
+                            <canvas id="zoneChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Doughnut Chart -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#E8F0E3] flex flex-col">
+                        <div class="mb-4">
+                            <h4 class="text-[length:var(--text-base)] font-semibold text-[#3F5A29] flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-5 h-5 text-[#5A7D3E]"></i>
+                                สัดส่วนตามคำสัญญาณ GHS
+                            </h4>
+                            <p class="text-[length:var(--text-xs)] text-slate-500 mt-1">จำแนกระดับความอันตรายจากเอกสาร SDS</p>
+                        </div>
+                        <div class="relative h-56 w-full flex-1 flex items-center justify-center">
+                            <canvas id="signalChart"></canvas>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-[#E8F0E3] text-center tabular-nums">
+                            <div>
+                                <span class="block text-xs text-slate-500">อันตราย</span>
+                                <span class="text-sm font-semibold text-rose-700">30 (49.2%)</span>
+                            </div>
+                            <div>
+                                <span class="block text-xs text-slate-500">ระวัง</span>
+                                <span class="text-sm font-semibold text-amber-600">15 (24.6%)</span>
+                            </div>
+                            <div>
+                                <span class="block text-xs text-slate-500">ไม่มี</span>
+                                <span class="text-sm font-semibold text-[#5A7D3E]">16 (26.2%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Main Feature Cards -->
+            <div>
+                <h3 class="text-[length:var(--text-lg)] font-semibold text-[#3F5A29] mb-4 flex items-center gap-2">
+                    <i data-lucide="compass" class="w-5 h-5 text-[#5A7D3E]"></i>
+                    เลือกหัวข้อหลักเพื่อเข้าสู่ข้อมูล
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Card 1: Inventory -->
+                    <button onclick="switchView('inventory')"
+                            class="text-left bg-white rounded-2xl p-6 shadow-sm border border-[#E8F0E3] hover:border-[#6B8E4E] hover:shadow-md transition-all group flex flex-col justify-between">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-[#E8F0E3] text-[#4A6932] flex items-center justify-center shrink-0 group-hover:bg-[#5A7D3E] group-hover:text-white transition-colors">
+                                <i data-lucide="table" class="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-[0.05em] text-[#5A7D3E]">หัวข้อที่ 1</span>
+                                <h4 class="text-lg font-bold text-[#3F5A29] mt-0.5 group-hover:text-[#5A7D3E] transition-colors">สารบบสารเคมีและ SDS (61 รายการ)</h4>
+                                <p class="text-sm text-slate-600 mt-1.5 leading-[1.6]">
+                                    ตารางค้นหาชื่อสาร/CAS No./ผู้ผลิต กรองตามโซนและคำสัญญาณ และเปิดดูรายละเอียดสารเคมีได้ทันที
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-[#E8F0E3] flex items-center justify-between text-sm font-medium text-[#4A6932]">
+                            <span>เปิดสารบบสารเคมี</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <!-- Card 2: Zones & Matrix -->
+                    <button onclick="switchView('zones')"
+                            class="text-left bg-white rounded-2xl p-6 shadow-sm border border-[#E8F0E3] hover:border-[#6B8E4E] hover:shadow-md transition-all group flex flex-col justify-between">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-[#E8F0E3] text-[#4A6932] flex items-center justify-center shrink-0 group-hover:bg-[#5A7D3E] group-hover:text-white transition-colors">
+                                <i data-lucide="layout-grid" class="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-[0.05em] text-[#5A7D3E]">หัวข้อที่ 2</span>
+                                <h4 class="text-lg font-bold text-[#3F5A29] mt-0.5 group-hover:text-[#5A7D3E] transition-colors">แผนผังพื้นที่จัดเก็บแยกประเภท</h4>
+                                <p class="text-sm text-slate-600 mt-1.5 leading-[1.6]">
+                                    การ์ดสรุปรหัสสีทั้ง 8 โซน (ZONE-FLAM ถึง ZONE-GEN) พร้อมตารางความเข้ากันไม่ได้ของสารเคมี (Chemical Incompatibility Matrix)
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-[#E8F0E3] flex items-center justify-between text-sm font-medium text-[#4A6932]">
+                            <span>ดูแผนผังและตารางแยกเก็บ</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <!-- Card 3: ESPReL Guidelines -->
+                    <button onclick="switchView('guidelines')"
+                            class="text-left bg-white rounded-2xl p-6 shadow-sm border border-[#E8F0E3] hover:border-[#6B8E4E] hover:shadow-md transition-all group flex flex-col justify-between">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-[#E8F0E3] text-[#4A6932] flex items-center justify-center shrink-0 group-hover:bg-[#5A7D3E] group-hover:text-white transition-colors">
+                                <i data-lucide="book-open-check" class="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-[0.05em] text-[#5A7D3E]">หัวข้อที่ 3</span>
+                                <h4 class="text-lg font-bold text-[#3F5A29] mt-0.5 group-hover:text-[#5A7D3E] transition-colors">ข้อกำหนดการจัดเก็บตามหลัก ESPReL</h4>
+                                <p class="text-sm text-slate-600 mt-1.5 leading-[1.6]">
+                                    สรุปหลักเกณฑ์ ESPReL 2.2: การแยกเก็บตามความเข้ากันไม่ได้, องค์ประกอบฉลาก GHS, การเข้าถึง SDS 16 หัวข้อ และข้อห้ามประจำพื้นที่
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-[#E8F0E3] flex items-center justify-between text-sm font-medium text-[#4A6932]">
+                            <span>อ่านข้อกำหนด ESPReL</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: INVENTORY TABLE ==================== -->
+        <section id="view-inventory" class="view-section view-fade hidden space-y-4">
+            <!-- Breadcrumb -->
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <button onclick="switchView('home')" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A6932] hover:text-[#3F5A29] transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าหลัก
+                </button>
+                <span class="text-xs text-slate-500">หน้าหลัก / <span class="text-[#3F5A29] font-medium">สารบบสารเคมีและ SDS (61 รายการ)</span></span>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-[#E8F0E3] overflow-hidden">
+                <!-- Toolbar -->
+                <div class="p-5 sm:p-6 border-b border-[#E8F0E3] bg-[#F9FBF7]">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                        <div>
+                            <h2 class="text-[length:var(--text-lg)] font-semibold text-[#3F5A29] flex items-center gap-2">
+                                <i data-lucide="table" class="w-5 h-5 text-[#5A7D3E]"></i>
+                                สารบบสารเคมีและพื้นที่จัดเก็บ (ครบทั้ง 61 รายการ)
+                            </h2>
+                            <p class="text-[length:var(--text-xs)] text-slate-500 mt-0.5">ค้นหา กรองตามโซนและคำสัญญาณ หรือเปิดดูรายละเอียดสารเคมีได้ทันที</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-[#4A6932] font-medium bg-[#E8F0E3] px-3.5 py-1.5 rounded-lg tabular-nums">
+                            <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+                            แสดงผล <span id="showingCount" class="font-bold mx-1">61</span> จาก 61 รายการ
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mt-4">
+                        <div class="md:col-span-4 relative">
+                            <i data-lucide="search" class="w-4 h-4 text-[#5A7D3E] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="searchInput" placeholder="ค้นหาชื่อสารเคมี, CAS No., หรือผู้ผลิต..."
+                                   class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-[#C9D8BE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6B8E4E] focus:border-[#5A7D3E] transition tabular-nums">
+                        </div>
+                        <div class="md:col-span-3">
+                            <select id="zoneFilter"
+                                    class="w-full px-3 py-2 text-sm bg-white border border-[#C9D8BE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6B8E4E] focus:border-[#5A7D3E] transition tabular-nums">
+                                <option value="ALL">ทุกโซนจัดเก็บ (8 โซน)</option>
+                                <option value="ZONE-FLAM">ZONE-FLAM (ไวไฟ / ตัวทำละลาย - 9)</option>
+                                <option value="ZONE-ACID">ZONE-ACID (กรด - 3)</option>
+                                <option value="ZONE-BASE">ZONE-BASE (เบส/ด่าง - 3)</option>
+                                <option value="ZONE-OX">ZONE-OX (ออกซิไดซ์ - 2)</option>
+                                <option value="ZONE-TOX">ZONE-TOX (พิษสูง/CMR - 14)</option>
+                                <option value="ZONE-CORR">ZONE-CORR (กัดกร่อนอื่น - 1)</option>
+                                <option value="ZONE-IRR">ZONE-IRR (ระคายเคือง - 13)</option>
+                                <option value="ZONE-GEN">ZONE-GEN (ทั่วไป - 16)</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <select id="signalFilter"
+                                    class="w-full px-3 py-2 text-sm bg-white border border-[#C9D8BE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6B8E4E] focus:border-[#5A7D3E] transition tabular-nums">
+                                <option value="ALL">ทุกคำสัญญาณ GHS</option>
+                                <option value="อันตราย">อันตราย (30 รายการ)</option>
+                                <option value="ระวัง">ระวัง (15 รายการ)</option>
+                                <option value="ไม่มี">ไม่มี (16 รายการ)</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-3">
+                            <select id="sdsFilter"
+                                    class="w-full px-3 py-2 text-sm bg-white border border-[#C9D8BE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6B8E4E] focus:border-[#5A7D3E] transition tabular-nums">
+                                <option value="ALL">สถานะ SDS: ทั้งหมด (61)</option>
+                                <option value="LINKED">มีไฟล์ SDS ครบ (61/61)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Folder Placement Guide & Preview Notice -->
+                    <div class="mt-4 p-3.5 rounded-xl bg-[#E8F0E3]/70 border border-[#C9D8BE] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#3F5A29]">
+                        <div class="flex items-start gap-2.5 leading-[1.6]">
+                            <i data-lucide="folder-check" class="w-4 h-4 text-[#4A6932] shrink-0 mt-0.5"></i>
+                            <div>
+                                <span class="font-semibold">การวางไฟล์เอกสาร SDS:</span> แตกไฟล์ <code>SDS Thai.zip</code> ให้โฟลเดอร์ <code>SDS Thai/</code> อยู่ในระดับเดียวกับไฟล์ <code>esprel_dashboard.html</code> (เช่น <code>./SDS Thai/ACETONE.pdf</code>)
+                                <span class="block text-slate-600 mt-0.5">หมายเหตุ: หากเปิดพรีวิวบนเซิร์ฟเวอร์จำลอง/แซนด์บ็อกซ์ที่ยังไม่มีไฟล์ PDF จริง ระบบจะเปิดพาธในแท็บใหม่หรือแจ้งเตือนสถานะพาธอย่างปลอดภัยโดยไม่ทำให้หน้าเว็บพัง</span>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white text-[#4A6932] border border-[#C9D8BE] font-semibold shrink-0 tabular-nums">
+                            <i data-lucide="file-check" class="w-3.5 h-3.5"></i> SDS พร้อมเชื่อม 61/61
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Table Container -->
+                <div class="overflow-x-auto custom-scrollbar max-h-[600px]">
+                    <table class="chemical-table w-full text-left border-collapse min-w-[880px]">
+                        <thead class="bg-[#E8F0E3] text-[#3F5A29] uppercase sticky top-0 z-10 shadow-sm">
+                            <tr>
+                                <th class="w-36 whitespace-nowrap">รหัสโซน</th>
+                                <th class="text-center w-20 whitespace-nowrap">ลำดับเดิม</th>
+                                <th>ชื่อสารเคมี</th>
+                                <th class="w-32 whitespace-nowrap">CAS No.</th>
+                                <th class="w-48">ผู้ผลิต / ผู้จัดจำหน่าย</th>
+                                <th class="text-center w-28 whitespace-nowrap">คำสัญญาณ</th>
+                                <th class="text-center w-56 whitespace-nowrap">เอกสาร SDS / การดำเนินการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="chemicalTableBody" class="divide-y divide-[#E8F0E3]">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: ZONES & INCOMPATIBILITY MATRIX ==================== -->
+        <section id="view-zones" class="view-section view-fade hidden space-y-6">
+            <!-- Breadcrumb -->
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <button onclick="switchView('home')" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A6932] hover:text-[#3F5A29] transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าหลัก
+                </button>
+                <span class="text-xs text-slate-500">หน้าหลัก / <span class="text-[#3F5A29] font-medium">แผนผังพื้นที่จัดเก็บแยกประเภท</span></span>
+            </div>
+
+            <!-- 8 Zone Cards -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-[#E8F0E3]">
+                <h2 class="text-[length:var(--text-lg)] font-semibold text-[#3F5A29] flex items-center gap-2 mb-1">
+                    <i data-lucide="layout-grid" class="w-5 h-5 text-[#5A7D3E]"></i>
+                    แผนผังพื้นที่จัดเก็บ 8 โซน (Designated Storage Zones)
+                </h2>
+                <p class="text-xs text-slate-500 mb-5">คลิกที่การ์ดโซนเพื่อกรองดูรายชื่อสารเคมีในโซนนั้นได้ทันที</p>
+                <div id="zoneCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Chemical Incompatibility Matrix -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-[#E8F0E3] overflow-hidden">
+                <h2 class="text-[length:var(--text-lg)] font-semibold text-[#3F5A29] flex items-center gap-2 mb-1">
+                    <i data-lucide="grid-3x3" class="w-5 h-5 text-[#5A7D3E]"></i>
+                    ตารางความเข้ากันไม่ได้ของสารเคมี (Chemical Incompatibility Matrix)
+                </h2>
+                <p class="text-xs text-slate-500 mb-4">ใช้ประกอบการจัดวางพื้นที่และการตรวจสอบร่วมกับ SDS หัวข้อที่ 7 และ 10</p>
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-xs text-center border-collapse min-w-[760px]">
+                        <thead>
+                            <tr class="bg-[#E8F0E3] text-[#3F5A29]">
+                                <th class="p-3 text-left border border-[#C9D8BE] font-semibold">โซนจัดเก็บ</th>
+                                <th class="p-3 border border-[#C9D8BE]">FLAM</th>
+                                <th class="p-3 border border-[#C9D8BE]">ACID</th>
+                                <th class="p-3 border border-[#C9D8BE]">BASE</th>
+                                <th class="p-3 border border-[#C9D8BE]">OX</th>
+                                <th class="p-3 border border-[#C9D8BE]">TOX</th>
+                                <th class="p-3 border border-[#C9D8BE]">CORR</th>
+                                <th class="p-3 border border-[#C9D8BE]">IRR</th>
+                                <th class="p-3 border border-[#C9D8BE]">GEN</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matrixTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 5: ESPReL 2.2 GUIDELINES ==================== -->
+        <section id="view-guidelines" class="view-section view-fade hidden space-y-6">
+            <!-- Breadcrumb -->
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <button onclick="switchView('home')" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A6932] hover:text-[#3F5A29] transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าหลัก
+                </button>
+                <span class="text-xs text-slate-500">หน้าหลัก / <span class="text-[#3F5A29] font-medium">ข้อกำหนด ESPReL 2.2</span></span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Principle 1 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-[#E8F0E3] border-t-4 border-t-[#5A7D3E]">
+                    <div class="w-11 h-11 rounded-xl bg-[#E8F0E3] text-[#4A6932] flex items-center justify-center mb-4">
+                        <i data-lucide="git-fork" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#3F5A29]">1. การแยกเก็บตามความเข้ากันไม่ได้</h3>
+                    <p class="text-sm text-slate-600 mt-2 leading-[1.65]">
+                        ห้ามจัดเรียงสารเคมีตามตัวอักษรอย่างเดียว ต้องแยกเก็บตามสมบัติทางเคมีและความอันตราย เช่น แยกสารไวไฟออกจากสารออกซิไดซ์ และแยกกรดออกจากเบสอย่างเด็ดขาด โดยอ้างอิงจาก SDS หัวข้อ 7 (การจัดการและการจัดเก็บ) และหัวข้อ 10 (ความเสถียรและการเกิดปฏิกิริยา)
+                    </p>
+                </div>
+
+                <!-- Principle 2 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-[#E8F0E3] border-t-4 border-t-[#6B8E4E]">
+                    <div class="w-11 h-11 rounded-xl bg-[#E8F0E3] text-[#4A6932] flex items-center justify-center mb-4">
+                        <i data-lucide="tag" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#3F5A29]">2. องค์ประกอบฉลาก GHS</h3>
+                    <p class="text-sm text-slate-600 mt-2 leading-[1.65]">
+                        ภาชนะบรรจุสารเคมีทุกขวดต้องมีฉลากที่สมบูรณ์ อ่านชัดเจน ไม่ฉีกขาด ประกอบด้วย ชื่อผลิตภัณฑ์/สารเคมี, ชื่อผู้ผลิตหรือผู้จัดจำหน่าย, สัญลักษณ์ความเป็นอันตราย (Pictogram), คำสัญญาณ (<code>อันตราย</code> / <code>ระวัง</code>) และข้อความแสดงความเป็นอันตราย/ข้อควรระวังภาษาไทย
+                    </p>
+                </div>
+
+                <!-- Principle 3 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-[#E8F0E3] border-t-4 border-t-[#4A6932]">
+                    <div class="w-11 h-11 rounded-xl bg-[#E8F0E3] text-[#4A6932] flex items-center justify-center mb-4">
+                        <i data-lucide="file-check-2" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#3F5A29]">3. การเข้าถึงเอกสาร SDS 16 หัวข้อ</h3>
+                    <p class="text-sm text-slate-600 mt-2 leading-[1.65]">
+                        ต้องมีเอกสารข้อมูลความปลอดภัย (Safety Data Sheet: SDS) ฉบับปัจจุบันที่มีข้อมูลครบทั้ง 16 หัวข้อสำหรับสารเคมีทุกรายการ และจัดวางในตำแหน่งที่ผู้ปฏิบัติงานทุกคนในห้องปฏิบัติการสามารถเปิดดูและเข้าถึงได้ทันทีเมื่อเกิดเหตุฉุกเฉิน
+                    </p>
+                </div>
+
+                <!-- Principle 4 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-[#E8F0E3] border-t-4 border-t-rose-600">
+                    <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+                        <i data-lucide="ban" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#3F5A29]">4. ข้อห้ามประจำพื้นที่จัดเก็บ</h3>
+                    <ul class="text-sm text-slate-600 mt-2 space-y-1.5 list-disc list-inside leading-[1.6]">
+                        <li>ห้ามเก็บสารเคมีอย่างถาวรในตู้ดูดควัน (Fume hood)</li>
+                        <li>ห้ามวางสารเคมีใต้อ่างล้างมือ บนโต๊ะปฏิบัติการ หรือกีดขวางทางเดิน</li>
+                        <li>สารกัดกร่อน (กรด–เบส) ต้องจัดวางไว้ที่ระดับต่ำ ไม่วางสูงเหนือระดับสายตา</li>
+                        <li>แยกสารที่หมดอายุหรือไม่ใช้งานแล้วออกจากโซนใช้งานปกติเพื่อรอส่งกำจัด</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-[#E8F0E3] py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-[length:var(--text-xs)] text-slate-500 leading-[1.6]">
+            <div class="text-center sm:text-left space-y-0.5">
+                <p class="font-medium text-[#4A6932]">
+                    ห้องปฎิบัติการเภสัชเวช คณะเภสัชศาสตร์ มหาวิทยาลัยเชียงใหม่
+                </p>
+                <p class="text-slate-600">
+                    ผู้จัดทำ: <span class="font-medium text-[#3F5A29]">นางวิชญ์วรา วงษ์หล้า</span> &bull; ตำแหน่ง: นักวิทยาศาสตร์
+                </p>
+            </div>
+            <p>อ้างอิงเกณฑ์ความปลอดภัยห้องปฏิบัติการ ESPReL 2.2 (องค์ประกอบที่ 2: การจัดการสารเคมีและ SDS)</p>
+        </div>
+    </footer>
+
+    <!-- Modal: SDS & Storage Zone Details -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-[#C9D8BE] transform transition-all">
+            <div class="header-gradient px-6 py-4 text-white flex items-start justify-between gap-4">
+                <div>
+                    <span id="modalZoneBadge" class="zone-badge inline-block rounded-full font-semibold bg-white/20 border border-white/30 mb-1.5">ZONE</span>
+                    <h3 id="modalTitle" class="text-[length:var(--text-lg)] font-bold font-display leading-[1.35]">ชื่อสารเคมี</h3>
+                </div>
+                <button onclick="closeModal()" class="text-white/80 hover:text-white hover:bg-white/15 rounded-lg p-1.5 transition" aria-label="ปิดหน้าต่าง">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div class="p-3 rounded-xl bg-[#F4F7F2] border border-[#E8F0E3]">
+                        <span class="block text-xs text-slate-500">ลำดับในไฟล์</span>
+                        <span id="modalId" class="font-semibold text-[#3F5A29] tabular-nums">-</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[#F4F7F2] border border-[#E8F0E3]">
+                        <span class="block text-xs text-slate-500">CAS Number</span>
+                        <span id="modalCas" class="font-semibold text-[#3F5A29] font-mono tabular-nums">-</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[#F4F7F2] border border-[#E8F0E3]">
+                        <span class="block text-xs text-slate-500">ผู้ผลิต / ผู้จัดจำหน่าย</span>
+                        <span id="modalSupplier" class="font-semibold text-slate-800">-</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[#F4F7F2] border border-[#E8F0E3]">
+                        <span class="block text-xs text-slate-500">คำสัญญาณ GHS</span>
+                        <span id="modalSignal" class="inline-block mt-0.5">-</span>
+                    </div>
+                </div>
+                <div class="p-4 rounded-xl bg-[#E8F0E3]/60 border border-[#C9D8BE]">
+                    <h4 class="text-xs font-semibold uppercase tracking-[0.05em] text-[#3F5A29] flex items-center gap-1.5 mb-1.5">
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-[#5A7D3E]"></i>
+                        ข้อกำหนดการจัดเก็บประจำโซน (ESPReL)
+                    </h4>
+                    <p id="modalZoneRule" class="text-sm text-slate-700 leading-[1.6]">-</p>
+                </div>
+                <div class="p-4 rounded-xl bg-[#F4F7F2] border border-[#E8F0E3]">
+                    <h4 class="text-xs font-semibold uppercase tracking-[0.05em] text-[#3F5A29] flex items-center gap-1.5 mb-1.5">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-[#5A7D3E]"></i>
+                        การบ่งชี้ความเป็นอันตรายและแนวทางปฏิบัติ
+                    </h4>
+                    <p id="modalHazardSummary" class="text-sm text-slate-700 leading-[1.6]">-</p>
+                </div>
+                <div class="p-4 rounded-xl bg-[#F9FBF7] border border-[#C9D8BE] space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-xs font-semibold uppercase tracking-[0.05em] text-[#3F5A29] flex items-center gap-1.5">
+                            <i data-lucide="file-pdf" class="w-4 h-4 text-[#5A7D3E]"></i>
+                            ไฟล์เอกสาร SDS ภาษาไทย (PDF)
+                        </h4>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#E8F0E3] text-[#4A6932]">พร้อมเชื่อมโยง</span>
+                    </div>
+                    <p id="modalSdsPath" class="text-xs font-mono text-slate-700 bg-white px-3 py-2 rounded-lg border border-[#E8F0E3] break-all tabular-nums">-</p>
+                    <p id="modalSdsStatus" class="text-xs text-slate-500 leading-[1.5]">-</p>
+                </div>
+            </div>
+            <div class="px-6 py-3.5 bg-[#F4F7F2] border-t border-[#E8F0E3] flex flex-wrap items-center justify-between gap-2">
+                <a id="modalSdsLink" href="#" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-[#3F5A29] hover:bg-[#4A6932] text-white shadow-sm transition">
+                    <i data-lucide="external-link" class="w-4 h-4"></i> เปิด SDS (PDF)
+                </a>
+                <button onclick="closeModal()" class="px-5 py-2 rounded-xl text-sm font-medium bg-[#5A7D3E] hover:bg-[#4A6932] text-white shadow-sm transition">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Full dataset: 61 Chemicals from Summary SDS Chemical.xlsx + exact SDS Thai/ PDF relative paths
+        const chemicals = [
+            // ZONE-FLAM (9)
+            { zone: 'ZONE-FLAM', id: 3, name: 'Acetone', cas: '67-64-1', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/ACETONE.pdf' },
+            { zone: 'ZONE-FLAM', id: 12, name: 'Bromocresol green solution', cas: '76-60-8', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/BROMOCRESOL GREEN SOLUTION.pdf' },
+            { zone: 'ZONE-FLAM', id: 13, name: 'Butan-2-ol AR', cas: '78-92-2', supplier: 'Loba Chemie', signal: 'ระวัง', sdsFile: './SDS Thai/BUTAN-2-OL AR.pdf' },
+            { zone: 'ZONE-FLAM', id: 22, name: 'Diethyl ether', cas: '60-29-7', supplier: 'RCI Labscan', signal: 'อันตราย', sdsFile: './SDS Thai/DIETHYL ETHER.pdf' },
+            { zone: 'ZONE-FLAM', id: 25, name: 'Ethyl acetate', cas: '141-78-6', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/ETHYL ACETATE.pdf' },
+            { zone: 'ZONE-FLAM', id: 34, name: 'Methanol', cas: '67-56-1', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/METHANOL.pdf' },
+            { zone: 'ZONE-FLAM', id: 35, name: 'n-Hexane', cas: '110-54-3', supplier: 'Merck / Sigma-Aldrich', signal: 'อันตราย', sdsFile: './SDS Thai/n-Hexane.PDF' },
+            { zone: 'ZONE-FLAM', id: 37, name: 'Petroleum ether', cas: '8032-32-4', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/PETROLEUM ETHER.pdf' },
+            { zone: 'ZONE-FLAM', id: 60, name: 'Toluene', cas: '108-88-3', supplier: 'RCI Labscan', signal: 'อันตราย', sdsFile: './SDS Thai/TOLUENE.pdf' },
+            // ZONE-ACID (3)
+            { zone: 'ZONE-ACID', id: 2, name: 'Acetic acid glacial AR', cas: '64-19-7', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/ACETIC ACID GLACIAL AR.pdf' },
+            { zone: 'ZONE-ACID', id: 30, name: 'Hydrochloric acid', cas: '7647-01-0', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/HYDROCHLORIC ACID.pdf' },
+            { zone: 'ZONE-ACID', id: 57, name: 'Sulphuric acid', cas: '7664-93-9', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/SULPHURIC ACID.pdf' },
+            // ZONE-BASE (3)
+            { zone: 'ZONE-BASE', id: 5, name: 'Ammonia solution 25%', cas: '1336-21-6', supplier: 'RCI Labscan', signal: 'อันตราย', sdsFile: './SDS Thai/Ammonia solution 25%.pdf' },
+            { zone: 'ZONE-BASE', id: 39, name: 'Potassium hydroxide', cas: '1310-58-3', supplier: 'RCI Labscan', signal: 'อันตราย', sdsFile: './SDS Thai/POTASSIUM HYDROXIDE.pdf' },
+            { zone: 'ZONE-BASE', id: 52, name: 'Sodium hydroxide', cas: '1310-73-2', supplier: 'RCI Labscan', signal: 'อันตราย', sdsFile: './SDS Thai/SODIUM HYDROXIDE.pdf' },
+            // ZONE-OX (2)
+            { zone: 'ZONE-OX', id: 10, name: 'Bismuth subnitrate', cas: '1304-85-4', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/BISMUTH SUBNITRATE.pdf' },
+            { zone: 'ZONE-OX', id: 49, name: 'Silver nitrate', cas: '7761-88-8', supplier: 'RCI Labscan', signal: 'อันตราย', sdsFile: './SDS Thai/SILVER NITRATE.pdf' },
+            // ZONE-TOX (14)
+            { zone: 'ZONE-TOX', id: 7, name: 'Benzoic acid', cas: '65-85-0', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/BENZOIC ACID.pdf' },
+            { zone: 'ZONE-TOX', id: 14, name: 'Cadmium iodide', cas: '7790-80-9', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/CADMIUM IODIDE.pdf' },
+            { zone: 'ZONE-TOX', id: 16, name: 'Chloral hydrate', cas: '302-17-0', supplier: 'Merck / Sigma-Aldrich', signal: 'อันตราย', sdsFile: './SDS Thai/Chloral hydrate.pdf' },
+            { zone: 'ZONE-TOX', id: 17, name: 'Chloroform', cas: '67-66-3', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/CHLOROFORM.pdf' },
+            { zone: 'ZONE-TOX', id: 21, name: 'Dichloromethane', cas: '75-09-2', supplier: 'RCI Labscan', signal: 'ระวัง', sdsFile: './SDS Thai/DICHLOROMETHANE.pdf' },
+            { zone: 'ZONE-TOX', id: 23, name: 'Digoxin', cas: '20830-75-5', supplier: 'Merck / Sigma-Aldrich', signal: 'อันตราย', sdsFile: './SDS Thai/Digoxin.pdf' },
+            { zone: 'ZONE-TOX', id: 27, name: 'Fast Green', cas: '2353-45-9', supplier: 'Merck / Sigma-Aldrich', signal: 'ระวัง', sdsFile: './SDS Thai/Fast Green.pdf' },
+            { zone: 'ZONE-TOX', id: 31, name: 'Iodine', cas: '7553-56-2', supplier: 'RCI Labscan', signal: 'อันตราย', sdsFile: './SDS Thai/IODINE.pdf' },
+            { zone: 'ZONE-TOX', id: 32, name: 'Lead acetate trihydrate', cas: '6080-56-4', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/LEAD ACETATE TRIHYDRATE.pdf' },
+            { zone: 'ZONE-TOX', id: 40, name: 'Potassium iodide', cas: '7681-11-0', supplier: 'RCI Labscan', signal: 'อันตราย', sdsFile: './SDS Thai/POTASSIUM IODIDE.pdf' },
+            { zone: 'ZONE-TOX', id: 41, name: 'Reserpine', cas: '50-55-5', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/RESERPINE.pdf' },
+            { zone: 'ZONE-TOX', id: 42, name: 'Resorcinol', cas: '108-46-3', supplier: 'Merck / Sigma-Aldrich', signal: 'อันตราย', sdsFile: './SDS Thai/Resorcinol.pdf' },
+            { zone: 'ZONE-TOX', id: 47, name: 'Scopolamine hydrobromide trihydrate', cas: '6533-68-2', supplier: 'Merck / Sigma-Aldrich', signal: 'อันตราย', sdsFile: './SDS Thai/Scopolamine hydrobromide trihydrate.pdf' },
+            { zone: 'ZONE-TOX', id: 54, name: 'Strychnine hemisulfate salt', cas: '60-41-3', supplier: 'Merck / Sigma-Aldrich', signal: 'อันตราย', sdsFile: './SDS Thai/Strychnine hemisulfate salt.pdf' },
+            // ZONE-CORR (1)
+            { zone: 'ZONE-CORR', id: 6, name: 'Antimony trichloride', cas: '10025-91-9', supplier: 'Loba Chemie', signal: 'อันตราย', sdsFile: './SDS Thai/ANTIMONY TRICHLORIDE.pdf' },
+            // ZONE-IRR (13)
+            { zone: 'ZONE-IRR', id: 1, name: '3,5-dinitrobenzoic acid for synthesis', cas: '99-34-3', supplier: 'Loba Chemie', signal: 'ระวัง', sdsFile: './SDS Thai/3,5-DINITROBENZOIC ACID FOR SYNTHESIS.pdf' },
+            { zone: 'ZONE-IRR', id: 9, name: 'Berberine Sulfate', cas: '633-66-9', supplier: 'Merck / Sigma-Aldrich', signal: 'ระวัง', sdsFile: './SDS Thai/Berberine Sulfate.pdf' },
+            { zone: 'ZONE-IRR', id: 15, name: 'Caffeine anhydrous', cas: '58-08-2', supplier: 'Loba Chemie', signal: 'ระวัง', sdsFile: './SDS Thai/CAFFEINE ANHYDROUS.pdf' },
+            { zone: 'ZONE-IRR', id: 24, name: 'Dl-malic acid', cas: '6915-15-7', supplier: 'RCI Labscan', signal: 'ระวัง', sdsFile: './SDS Thai/DL-MALIC ACID.pdf' },
+            { zone: 'ZONE-IRR', id: 26, name: 'Fast Blue BB Salt', cas: '5486-84-0', supplier: 'Merck / Sigma-Aldrich', signal: 'ระวัง', sdsFile: './SDS Thai/Fast Blue BB Salt.pdf' },
+            { zone: 'ZONE-IRR', id: 28, name: 'Gallic acid monohydrate', cas: '5995-86-8', supplier: 'Loba Chemie', signal: 'ระวัง', sdsFile: './SDS Thai/GALLIC ACID MONOHYDRATE.pdf' },
+            { zone: 'ZONE-IRR', id: 33, name: 'Menthol', cas: '89-78-1', supplier: 'Carl Roth', signal: 'ระวัง', sdsFile: './SDS Thai/Menthol.pdf' },
+            { zone: 'ZONE-IRR', id: 38, name: 'Phloroglucinol', cas: '108-73-6', supplier: 'Loba Chemie', signal: 'ระวัง', sdsFile: './SDS Thai/PHLOROGLUCINOL.pdf' },
+            { zone: 'ZONE-IRR', id: 43, name: 'Ruthenium Red', cas: '11103-72-3', supplier: 'Merck / Sigma-Aldrich', signal: 'ระวัง', sdsFile: './SDS Thai/Ruthenium Red.pdf' },
+            { zone: 'ZONE-IRR', id: 44, name: 'Safranin O', cas: '477-73-6', supplier: 'Merck / Sigma-Aldrich', signal: 'อันตราย', sdsFile: './SDS Thai/Safranin O.pdf' },
+            { zone: 'ZONE-IRR', id: 45, name: 'Salicin', cas: '138-52-3', supplier: 'Merck / Sigma-Aldrich', signal: 'ระวัง', sdsFile: './SDS Thai/Salicin.pdf' },
+            { zone: 'ZONE-IRR', id: 46, name: 'Saponin', cas: '8047-15-2', supplier: 'Loba Chemie', signal: 'ระวัง', sdsFile: './SDS Thai/SAPONIN.pdf' },
+            { zone: 'ZONE-IRR', id: 50, name: 'Sodium carbonate anhydrous', cas: '497-19-8', supplier: 'RCI Labscan', signal: 'ระวัง', sdsFile: './SDS Thai/SODIUM CARBONATE ANHYDROUS.pdf' },
+            // ZONE-GEN (16)
+            { zone: 'ZONE-GEN', id: 4, name: 'Agar Powder', cas: '9002-18-0', supplier: 'Loba Chemie', signal: 'ไม่มี', sdsFile: './SDS Thai/Agar Powder.pdf' },
+            { zone: 'ZONE-GEN', id: 8, name: 'Berberine chloride hydrate', cas: '141433-60-5', supplier: 'Merck / Sigma-Aldrich', signal: 'ไม่มี', sdsFile: './SDS Thai/Berberine chloride hydrate.pdf' },
+            { zone: 'ZONE-GEN', id: 11, name: 'Bismuth(III) subnitrate', cas: '1304-85-4', supplier: 'Merck / Sigma-Aldrich', signal: 'ไม่มี', sdsFile: './SDS Thai/Bismuth(III) subnitrate.pdf' },
+            { zone: 'ZONE-GEN', id: 18, name: 'Cinnamic acid', cas: '140-10-3', supplier: 'Loba Chemie', signal: 'ไม่มี', sdsFile: './SDS Thai/CINNAMIC ACID.pdf' },
+            { zone: 'ZONE-GEN', id: 19, name: 'D-fructose', cas: '57-48-7', supplier: 'Loba Chemie', signal: 'ไม่มี', sdsFile: './SDS Thai/D-FRUCTOSE.pdf' },
+            { zone: 'ZONE-GEN', id: 20, name: 'D-sorbitol', cas: '50-70-4', supplier: 'Loba Chemie', signal: 'ไม่มี', sdsFile: './SDS Thai/D-SORBITOL.pdf' },
+            { zone: 'ZONE-GEN', id: 29, name: 'Gum tragacanth powder', cas: '9000-65-1', supplier: 'Loba Chemie', signal: 'ไม่มี', sdsFile: './SDS Thai/GUM TRAGACANTH POWDER.pdf' },
+            { zone: 'ZONE-GEN', id: 36, name: 'Naringin', cas: '10236-47-2', supplier: 'Merck / Sigma-Aldrich', signal: 'ไม่มี', sdsFile: './SDS Thai/Naringin.pdf' },
+            { zone: 'ZONE-GEN', id: 48, name: 'Silica gel', cas: '7631-86-9', supplier: 'Merck / Sigma-Aldrich', signal: 'ไม่มี', sdsFile: './SDS Thai/Silica gel.pdf' },
+            { zone: 'ZONE-GEN', id: 51, name: 'Sodium chloride', cas: '7647-14-5', supplier: 'RCI Labscan', signal: 'ไม่มี', sdsFile: './SDS Thai/SODIUM CHLORIDE.pdf' },
+            { zone: 'ZONE-GEN', id: 53, name: 'Sodium sulfate decahydrate', cas: '7727-73-3', supplier: 'Merck / Sigma-Aldrich', signal: 'ไม่มี', sdsFile: './SDS Thai/Sodium sulfate decahydrate.pdf' },
+            { zone: 'ZONE-GEN', id: 55, name: 'Sucrose', cas: '57-50-1', supplier: 'RCI Labscan', signal: 'ไม่มี', sdsFile: './SDS Thai/SUCROSE.pdf' },
+            { zone: 'ZONE-GEN', id: 56, name: 'Sudan III for microscopy', cas: '85-86-9', supplier: 'Loba Chemie', signal: 'ไม่มี', sdsFile: './SDS Thai/SUDAN III FOR MICROSCOPY.pdf' },
+            { zone: 'ZONE-GEN', id: 58, name: 'Tannic acid', cas: '1401-55-4', supplier: 'Loba Chemie', signal: 'ไม่มี', sdsFile: './SDS Thai/TANNIC ACID.pdf' },
+            { zone: 'ZONE-GEN', id: 59, name: 'TLC silica gel', cas: '7631-86-9', supplier: 'Merck / Sigma-Aldrich', signal: 'ไม่มี', sdsFile: './SDS Thai/TLC silica gel.pdf' },
+            { zone: 'ZONE-GEN', id: 61, name: 'tri-SODIUM CITRATE DIHYDRATE', cas: '6132-04-3', supplier: 'RCI Labscan', signal: 'ไม่มี', sdsFile: './SDS Thai/tri-SODIUM CITRATE DIHYDRATE.pdf' }
+        ];
+
+        const zoneMeta = {
+            'ZONE-FLAM': { label: 'ไวไฟ / ตัวทำละลาย', count: 9, colorBar: '#D97706', badge: 'bg-amber-100 text-amber-800 border-amber-300', rule: 'พื้นที่โซนสีเหลือง แยกห่างแหล่งความร้อนและประกายไฟ และมีการระบายอากาศที่ดี' },
+            'ZONE-ACID': { label: 'กรดกัดกร่อน', count: 3, colorBar: '#2563EB', badge: 'bg-blue-100 text-blue-800 border-blue-300', rule: 'พื้นที่โซนสีน้ำเงิน วางระดับต่ำหรือชั้นล่างสุดเท่านั้น ห้ามวางร่วมกับเบส' },
+            'ZONE-BASE': { label: 'เบส / ด่าง', count: 3, colorBar: '#64748B', badge: 'bg-slate-200 text-slate-800 border-slate-300', rule: 'พื้นที่โซนสีเทา แยกเด็ดขาดจากโซนกรด วางระดับต่ำและตรวจสอบ SDS' },
+            'ZONE-OX':   { label: 'ออกซิไดซ์', count: 2, colorBar: '#0891B2', badge: 'bg-cyan-100 text-cyan-800 border-cyan-300', rule: 'พื้นที่โซนสีฟ้าอ่อน ห้ามเก็บปนกับสารไวไฟ ตัวรีดิวซ์ และสารอินทรีย์' },
+            'ZONE-TOX':  { label: 'พิษสูง / CMR', count: 14, colorBar: '#BE123C', badge: 'bg-rose-100 text-rose-800 border-rose-300', rule: 'พื้นที่ควบคุมพิเศษ/จำกัดสิทธิ์ (ล็อกกุญแจ) และบันทึกการรับ-จ่ายอย่างเคร่งครัด' },
+            'ZONE-CORR': { label: 'กัดกร่อนอื่น', count: 1, colorBar: '#4F46E5', badge: 'bg-indigo-100 text-indigo-800 border-indigo-300', rule: 'พื้นที่แยกเฉพาะ ระวังความชื้น และแยกภาชนะตาม SDS' },
+            'ZONE-IRR':  { label: 'ระคายเคือง', count: 13, colorBar: '#65A30D', badge: 'bg-lime-100 text-lime-800 border-lime-300', rule: 'พื้นที่โซนสีเขียวอ่อน/เหลืองอ่อน ปิดฝาสนิท แยกชั้นจากกรด-เบสและสารออกซิไดซ์' },
+            'ZONE-GEN':  { label: 'ทั่วไป / ไม่จัดจำแนก', count: 16, colorBar: '#5A7D3E', badge: 'bg-[#E8F0E3] text-[#3F5A29] border-[#C9D8BE]', rule: 'พื้นที่โซนทั่วไป แยกออกจากโซนสารอันตรายและสารไวไฟ' }
+        };
+
+        const matrixData = [
+            { z: 'ZONE-FLAM', vals: ['ร่วมโซน', 'ห้าม', 'ห้าม', 'ห้าม', 'แยก/SDS', 'ห้าม', 'แยกชั้น', 'แยกโซน'] },
+            { z: 'ZONE-ACID', vals: ['ห้าม', 'ร่วมโซน', 'ห้าม', 'แยก/ระวัง', 'ระวัง', 'แยก/ระวัง', 'ระวัง', 'แยกโซน'] },
+            { z: 'ZONE-BASE', vals: ['ห้าม', 'ห้าม', 'ร่วมโซน', 'ห้าม', 'แยก/SDS', 'ห้าม', 'ระวัง', 'แยกโซน'] },
+            { z: 'ZONE-OX',   vals: ['ห้าม', 'แยก/ระวัง', 'ห้าม', 'แยกตามความแรง', 'ห้าม', 'ห้าม', 'ห้าม', 'ระวัง'] },
+            { z: 'ZONE-TOX',  vals: ['แยก/SDS', 'ระวัง', 'แยก/SDS', 'ห้าม', 'แยกตามกลุ่ม', 'ห้าม', 'แยกชั้น', 'แยกโซน'] },
+            { z: 'ZONE-CORR', vals: ['ห้าม', 'แยก/ระวัง', 'ห้าม', 'ห้าม', 'ห้าม', 'ร่วมโซน', 'ระวัง', 'แยกโซน'] },
+            { z: 'ZONE-IRR',  vals: ['แยกชั้น', 'ระวัง', 'ระวัง', 'ห้าม', 'แยกชั้น', 'ระวัง', 'ร่วมโซน', 'ร่วมโซน'] },
+            { z: 'ZONE-GEN',  vals: ['แยกโซน', 'แยกโซน', 'แยกโซน', 'ระวัง', 'แยกโซน', 'แยกโซน', 'ร่วมโซน', 'ร่วมโซน'] }
+        ];
+
+        let chartsInitialized = false;
+
+        // SPA View Switcher
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.remove('view-fade');
+                void target.offsetWidth;
+                target.classList.add('view-fade');
+            }
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.nav === viewName);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function filterByZone(zoneCode) {
+            const zoneSelect = document.getElementById('zoneFilter');
+            if (zoneSelect) zoneSelect.value = zoneCode;
+            renderTable();
+            switchView('inventory');
+        }
+
+        function getSignalBadge(signal) {
+            if (signal === 'อันตราย') {
+                return '<span class="signal-badge inline-flex items-center rounded-full font-semibold bg-rose-100 text-rose-700 border border-rose-200">อันตราย</span>';
+            }
+            if (signal === 'ระวัง') {
+                return '<span class="signal-badge inline-flex items-center rounded-full font-semibold bg-amber-100 text-amber-800 border border-amber-200">ระวัง</span>';
+            }
+            return '<span class="signal-badge inline-flex items-center rounded-full font-semibold bg-[#E8F0E3] text-[#4A6932] border border-[#C9D8BE]">ไม่มี</span>';
+        }
+
+        function getEncodedSdsUrl(sdsFile) {
+            try {
+                return encodeURI(sdsFile);
+            } catch (err) {
+                return sdsFile;
+            }
+        }
+
+        function handleOpenSds(event, id) {
+            const item = chemicals.find(c => c.id === id);
+            if (!item || !item.sdsFile) {
+                event.preventDefault();
+                return false;
+            }
+            // Allow native target="_blank" navigation using encoded URI safely
+            const encodedUrl = getEncodedSdsUrl(item.sdsFile);
+            if (event && event.currentTarget) {
+                event.currentTarget.href = encodedUrl;
+            }
+            return true;
+        }
+
+        function renderTable() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const zoneVal = document.getElementById('zoneFilter').value;
+            const signalVal = document.getElementById('signalFilter').value;
+            const sdsVal = document.getElementById('sdsFilter').value;
+
+            const filtered = chemicals.filter(item => {
+                const matchQuery = !query ||
+                    item.name.toLowerCase().includes(query) ||
+                    item.cas.toLowerCase().includes(query) ||
+                    item.supplier.toLowerCase().includes(query) ||
+                    item.zone.toLowerCase().includes(query) ||
+                    item.sdsFile.toLowerCase().includes(query);
+                const matchZone = zoneVal === 'ALL' || item.zone === zoneVal;
+                const matchSignal = signalVal === 'ALL' || item.signal === signalVal;
+                const matchSds = sdsVal === 'ALL' || (sdsVal === 'LINKED' && Boolean(item.sdsFile));
+                return matchQuery && matchZone && matchSignal && matchSds;
+            });
+
+            document.getElementById('showingCount').textContent = filtered.length;
+            const tbody = document.getElementById('chemicalTableBody');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-slate-500">
+                            <div class="flex flex-col items-center gap-2">
+                                <i data-lucide="search-x" class="w-8 h-8 text-slate-400"></i>
+                                <p>ไม่พบรายการสารเคมีที่ตรงกับเงื่อนไขการค้นหา</p>
+                            </div>
+                        </td>
+                    </tr>`;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                const meta = zoneMeta[item.zone] || zoneMeta['ZONE-GEN'];
+                const sdsUrl = getEncodedSdsUrl(item.sdsFile);
+                return `
+                <tr class="hover:bg-[#F4F7F2] transition-colors">
+                    <td class="whitespace-nowrap">
+                        <span class="zone-badge inline-flex items-center rounded-lg font-semibold border ${meta.badge}">
+                            ${item.zone}
+                        </span>
+                    </td>
+                    <td class="text-center text-slate-600 font-medium tabular-nums whitespace-nowrap">${item.id}</td>
+                    <td class="chemical-name font-medium text-slate-800">${item.name}</td>
+                    <td class="font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">${item.cas}</td>
+                    <td class="chemical-name text-xs text-slate-600">${item.supplier}</td>
+                    <td class="text-center whitespace-nowrap">${getSignalBadge(item.signal)}</td>
+                    <td class="text-center whitespace-nowrap">
+                        <div class="inline-flex items-center justify-center gap-1.5">
+                            <a href="${sdsUrl}" target="_blank" rel="noopener noreferrer"
+                               onclick="return handleOpenSds(event, ${item.id})"
+                               title="เปิดไฟล์ ${item.sdsFile}"
+                               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#3F5A29] text-white hover:bg-[#4A6932] transition whitespace-nowrap">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> เปิด SDS (PDF)
+                            </a>
+                            <button onclick="openModal(${item.id})"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#E8F0E3] text-[#3F5A29] hover:bg-[#5A7D3E] hover:text-white border border-[#C9D8BE] transition whitespace-nowrap">
+                                <i data-lucide="info" class="w-3.5 h-3.5"></i> รายละเอียด
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderZoneCardsAndMatrix() {
+            const grid = document.getElementById('zoneCardsGrid');
+            grid.innerHTML = Object.entries(zoneMeta).map(([code, meta]) => `
+                <button onclick="filterByZone('${code}')"
+                        class="text-left p-4 rounded-2xl border border-[#E8F0E3] hover:border-[#6B8E4E] hover:shadow-md bg-[#F9FBF7] transition-all group flex flex-col justify-between"
+                        style="border-top: 4px solid ${meta.colorBar};">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="zone-badge rounded-lg font-semibold border ${meta.badge}">${code}</span>
+                            <span class="text-lg font-bold text-[#3F5A29] font-display tabular-nums">${meta.count}</span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 mt-3 text-sm">${meta.label}</h3>
+                        <p class="text-xs text-slate-600 mt-1.5 leading-[1.55]">${meta.rule}</p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-[#E8F0E3] text-xs font-medium text-[#4A6932] flex items-center justify-between">
+                        <span>ดูรายการสารในโซนนี้</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform"></i>
+                    </div>
+                </button>
+            `).join('');
+
+            const tbody = document.getElementById('matrixTableBody');
+            tbody.innerHTML = matrixData.map(row => {
+                const cells = row.vals.map(v => {
+                    let cls = 'bg-white text-slate-600';
+                    if (v === 'ห้าม') cls = 'bg-rose-50 text-rose-700 font-semibold';
+                    else if (v.includes('ร่วมโซน')) cls = 'bg-[#E8F0E3] text-[#3F5A29] font-semibold';
+                    else if (v.includes('ระวัง') || v.includes('แยก')) cls = 'bg-amber-50 text-amber-800';
+                    return `<td class="p-2.5 border border-[#C9D8BE] ${cls}">${v}</td>`;
+                }).join('');
+                return `<tr><td class="p-2.5 text-left font-semibold text-[#3F5A29] bg-[#F4F7F2] border border-[#C9D8BE] whitespace-nowrap">${row.z}</td>${cells}</tr>`;
+            }).join('');
+        }
+
+        function openModal(id) {
+            const item = chemicals.find(c => c.id === id);
+            if (!item) return;
+            const meta = zoneMeta[item.zone] || zoneMeta['ZONE-GEN'];
+            const sdsUrl = getEncodedSdsUrl(item.sdsFile);
+
+            document.getElementById('modalZoneBadge').textContent = `${item.zone} • ${meta.label}`;
+            document.getElementById('modalTitle').textContent = item.name;
+            document.getElementById('modalId').textContent = `ลำดับที่ ${item.id}`;
+            document.getElementById('modalCas').textContent = item.cas;
+            document.getElementById('modalSupplier').textContent = item.supplier;
+            document.getElementById('modalSignal').innerHTML = getSignalBadge(item.signal);
+            document.getElementById('modalZoneRule').textContent = meta.rule;
+            document.getElementById('modalHazardSummary').textContent =
+                `จัดอยู่ในกลุ่ม ${meta.label} (${item.zone}) คำสัญญาณ GHS: "${item.signal}" — ให้ปฏิบัติตามฉลากภาชนะและตรวจสอบ SDS ฉบับปัจจุบันก่อนใช้งาน`;
+
+            document.getElementById('modalSdsPath').textContent = item.sdsFile;
+            const linkEl = document.getElementById('modalSdsLink');
+            linkEl.href = sdsUrl;
+            linkEl.onclick = (e) => handleOpenSds(e, item.id);
+
+            const isLocalFile = window.location.protocol === 'file:';
+            document.getElementById('modalSdsStatus').textContent = isLocalFile
+                ? 'กำลังเปิดแบบไฟล์โลคัล: หากคลิกแล้วไม่พบไฟล์ กรุณาตรวจสอบว่ามีโฟลเดอร์ SDS Thai/ อยู่ข้างไฟล์ HTML นี้'
+                : 'ลิงก์ถูกเข้ารหัส URI เรียบร้อยแล้ว หากเปิดบนพรีวิวแซนด์บ็อกซ์ที่ยังไม่ได้อัปโหลดโฟลเดอร์ SDS Thai/ แท็บใหม่อาจแสดงหน้า 404';
+
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+            if (e.target.id === 'detailModal') closeModal();
+        });
+
+        document.getElementById('searchInput').addEventListener('input', renderTable);
+        document.getElementById('zoneFilter').addEventListener('change', renderTable);
+        document.getElementById('signalFilter').addEventListener('change', renderTable);
+        document.getElementById('sdsFilter').addEventListener('change', renderTable);
+
+        function initCharts() {
+            Chart.defaults.font.family = "'Noto Sans Thai', 'IBM Plex Sans Thai', 'Inter', system-ui, sans-serif";
+
+            const zoneCtx = document.getElementById('zoneChart').getContext('2d');
+            new Chart(zoneCtx, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'ZONE-GEN (ทั่วไป)',
+                        'ZONE-TOX (พิษสูง/CMR)',
+                        'ZONE-IRR (ระคายเคือง)',
+                        'ZONE-FLAM (ไวไฟ)',
+                        'ZONE-ACID (กรด)',
+                        'ZONE-BASE (เบส/ด่าง)',
+                        'ZONE-OX (ออกซิไดซ์)',
+                        'ZONE-CORR (กัดกร่อนอื่น)'
+                    ],
+                    datasets: [{
+                        label: 'จำนวนสารเคมี (รายการ)',
+                        data: [16, 14, 13, 9, 3, 3, 2, 1],
+                        backgroundColor: ['#5A7D3E', '#BE123C', '#65A30D', '#D97706', '#2563EB', '#64748B', '#0891B2', '#4F46E5'],
+                        borderRadius: 6,
+                        barThickness: 18
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#3F5A29',
+                            padding: 10,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 2 },
+                            grid: { color: '#E8F0E3' }
+                        },
+                        y: {
+                            ticks: { font: { size: 12 }, color: '#334155' },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            const signalCtx = document.getElementById('signalChart').getContext('2d');
+            new Chart(signalCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['อันตราย', 'ระวัง', 'ไม่มี'],
+                    datasets: [{
+                        data: [30, 15, 16],
+                        backgroundColor: ['#BE123C', '#D97706', '#5A7D3E'],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 3,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                padding: 14,
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#3F5A29',
+                            padding: 10,
+                            cornerRadius: 8
+                        }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTable();
+            renderZoneCardsAndMatrix();
+            initCharts();
+            chartsInitialized = true;
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
